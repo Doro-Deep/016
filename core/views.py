@@ -3,13 +3,31 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
 from django.utils import timezone
+from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from .models import Attraction, Reservation
 from .forms import ReservationForm, AttractionForm, UserRegisterForm
 
+PAGE_SIZE = 10
+
 
 def home(request):
-    attractions = Attraction.objects.filter(is_active=True)
-    return render(request, 'core/home.html', {'attractions': attractions})
+    attractions = Attraction.objects.filter(is_active=True).order_by('-created_at')
+    
+    paginator = Paginator(attractions, PAGE_SIZE)
+    page = request.GET.get('page')
+    
+    try:
+        attractions_page = paginator.page(page)
+    except PageNotAnInteger:
+        attractions_page = paginator.page(1)
+    except EmptyPage:
+        attractions_page = paginator.page(paginator.num_pages)
+    
+    return render(request, 'core/home.html', {
+        'attractions': attractions_page,
+        'page_obj': attractions_page,
+        'is_paginated': paginator.num_pages > 1,
+    })
 
 
 def attraction_detail(request, pk):
@@ -28,7 +46,7 @@ def user_login(request):
         if user is not None:
             login(request, user)
             messages.success(request, '登录成功！')
-            if user.is_staff:
+            if user.is_superuser:
                 return redirect('admin_dashboard')
             return redirect('home')
         else:
@@ -84,7 +102,22 @@ def make_reservation(request, attraction_id):
 @login_required
 def my_reservations(request):
     reservations = Reservation.objects.filter(user=request.user).order_by('-created_at')
-    return render(request, 'core/my_reservations.html', {'reservations': reservations})
+    
+    paginator = Paginator(reservations, PAGE_SIZE)
+    page = request.GET.get('page')
+    
+    try:
+        reservations_page = paginator.page(page)
+    except PageNotAnInteger:
+        reservations_page = paginator.page(1)
+    except EmptyPage:
+        reservations_page = paginator.page(paginator.num_pages)
+    
+    return render(request, 'core/my_reservations.html', {
+        'reservations': reservations_page,
+        'page_obj': reservations_page,
+        'is_paginated': paginator.num_pages > 1,
+    })
 
 
 @login_required
@@ -102,7 +135,7 @@ def cancel_reservation(request, reservation_id):
 
 
 def is_admin(user):
-    return user.is_staff
+    return user.is_superuser
 
 
 @login_required
@@ -123,7 +156,22 @@ def admin_dashboard(request):
 @user_passes_test(is_admin)
 def admin_attractions(request):
     attractions = Attraction.objects.all().order_by('-created_at')
-    return render(request, 'core/admin/attractions.html', {'attractions': attractions})
+    
+    paginator = Paginator(attractions, PAGE_SIZE)
+    page = request.GET.get('page')
+    
+    try:
+        attractions_page = paginator.page(page)
+    except PageNotAnInteger:
+        attractions_page = paginator.page(1)
+    except EmptyPage:
+        attractions_page = paginator.page(paginator.num_pages)
+    
+    return render(request, 'core/admin/attractions.html', {
+        'attractions': attractions_page,
+        'page_obj': attractions_page,
+        'is_paginated': paginator.num_pages > 1,
+    })
 
 
 @login_required
@@ -168,6 +216,12 @@ def admin_attraction_edit(request, pk):
 @user_passes_test(is_admin)
 def admin_attraction_delete(request, pk):
     attraction = get_object_or_404(Attraction, pk=pk)
+    
+    reservation_count = Reservation.objects.filter(attraction=attraction).count()
+    if reservation_count > 0:
+        messages.error(request, f'该景点下还有 {reservation_count} 条预约记录，无法删除！请先处理相关预约。')
+        return redirect('admin_attractions')
+    
     attraction.delete()
     messages.success(request, '景点删除成功！')
     return redirect('admin_attractions')
@@ -182,9 +236,21 @@ def admin_reservations(request):
     else:
         reservations = Reservation.objects.all().order_by('-created_at')
     
+    paginator = Paginator(reservations, PAGE_SIZE)
+    page = request.GET.get('page')
+    
+    try:
+        reservations_page = paginator.page(page)
+    except PageNotAnInteger:
+        reservations_page = paginator.page(1)
+    except EmptyPage:
+        reservations_page = paginator.page(paginator.num_pages)
+    
     return render(request, 'core/admin/reservations.html', {
-        'reservations': reservations,
+        'reservations': reservations_page,
         'current_status': status,
+        'page_obj': reservations_page,
+        'is_paginated': paginator.num_pages > 1,
     })
 
 
