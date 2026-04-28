@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}预约管理 - 旅游景点预约管理系统{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <div class="card-header">
+            <h2>预约管理</h2>
+        </div>
+        
+        <div class="filter-buttons">
+            <a href="{% url 'admin_reservations' %}" class="btn {% if not current_status %}btn-primary{% else %}btn-secondary{% endif %}">全部</a>
+            <a href="{% url 'admin_reservations' %}?status=pending" class="btn {% if current_status == 'pending' %}btn-primary{% else %}btn-secondary{% endif %}">待审核</a>
+            <a href="{% url 'admin_reservations' %}?status=approved" class="btn {% if current_status == 'approved' %}btn-primary{% else %}btn-secondary{% endif %}">已通过</a>
+            <a href="{% url 'admin_reservations' %}?status=rejected" class="btn {% if current_status == 'rejected' %}btn-primary{% else %}btn-secondary{% endif %}">已拒绝</a>
+            <a href="{% url 'admin_reservations' %}?status=cancelled" class="btn {% if current_status == 'cancelled' %}btn-primary{% else %}btn-secondary{% endif %}">已取消</a>
+        </div>
+        
+        {% if reservations %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>预约编号</th>
+                        <th>预约用户</th>
+                        <th>景点名称</th>
+                        <th>预约日期</th>
+                        <th>游客人数</th>
+                        <th>总金额</th>
+                        <th>联系电话</th>
+                        <th>状态</th>
+                        <th>预约时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reservation in reservations %}
+                        <tr>
+                            <td>#{{ reservation.id }}</td>
+                            <td>{{ reservation.user.username }}</td>
+                            <td>{{ reservation.attraction.name }}</td>
+                            <td>{{ reservation.reservation_date }}</td>
+                            <td>{{ reservation.visitor_count }} 人</td>
+                            <td>¥{{ reservation.total_price }}</td>
+                            <td>{{ reservation.contact_phone }}</td>
+                            <td>
+                                <span class="status-badge status-{{ reservation.status }}">
+                                    {{ reservation.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ reservation.created_at|date:"Y-m-d H:i" }}</td>
+                            <td>
+                                {% if reservation.status == 'pending' %}
+                                    <div class="action-buttons">
+                                        <a href="{% url 'admin_reservation_approve' reservation.pk %}" class="btn btn-success btn-sm" onclick="return confirm('确定要通过这个预约吗？')">通过</a>
+                                        <a href="{% url 'admin_reservation_reject' reservation.pk %}" class="btn btn-danger btn-sm" onclick="return confirm('确定要拒绝这个预约吗？')">拒绝</a>
+                                    </div>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state">
+                <h3>暂无预约记录</h3>
+                <p>当前筛选条件下没有预约记录</p>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div class="admin-nav" style="margin-top: 20px;">
+        <ul>
+            <li><a href="{% url 'admin_dashboard' %}">仪表盘</a></li>
+            <li><a href="{% url 'admin_attractions' %}">景点管理</a></li>
+            <li><a href="{% url 'admin_reservations' %}" class="active">预约管理</a></li>
+        </ul>
+    </div>
+{% endblock %}

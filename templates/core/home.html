@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}首页 - 旅游景点预约管理系统{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <div class="card-header">
+            <h2>热门景点</h2>
+        </div>
+        
+        {% if attractions %}
+            <div class="attractions-grid">
+                {% for attraction in attractions %}
+                    <div class="attraction-card">
+                        {% if attraction.image %}
+                            <div class="attraction-image">
+                                <img src="{{ attraction.image.url }}" alt="{{ attraction.name }}">
+                            </div>
+                        {% else %}
+                            <div class="attraction-image">
+                                {{ attraction.name }}
+                            </div>
+                        {% endif %}
+                        <div class="attraction-info">
+                            <h3>{{ attraction.name }}</h3>
+                            <p class="address">📍 {{ attraction.address }}</p>
+                            <p class="price">¥{{ attraction.price }} / 人</p>
+                            <p>⏰ {{ attraction.open_time }}</p>
+                            <div style="margin-top: 15px;">
+                                <a href="{% url 'attraction_detail' attraction.pk %}" class="btn btn-primary">查看详情</a>
+                                {% if user.is_authenticated %}
+                                    <a href="{% url 'make_reservation' attraction.pk %}" class="btn btn-success">立即预约</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>暂无景点信息</h3>
+                <p>请等待管理员添加景点</p>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

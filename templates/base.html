@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}旅游景点预约管理系统{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <a href="{% url 'home' %}">旅游景点预约管理系统</a>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="{% url 'home' %}">首页</a></li>
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'my_reservations' %}">我的预约</a></li>
+                        {% if user.is_staff %}
+                            <li><a href="{% url 'admin_dashboard' %}">管理后台</a></li>
+                        {% endif %}
+                        <li><a href="{% url 'logout' %}">退出登录</a></li>
+                    {% else %}
+                        <li><a href="{% url 'login' %}">登录</a></li>
+                        <li><a href="{% url 'register' %}">注册</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert {% if message.tags %}alert-{{ message.tags }}{% else %}alert-success{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 旅游景点预约管理系统 - 课程设计项目</p>
+        </div>
+    </footer>
+</body>
+</html>
