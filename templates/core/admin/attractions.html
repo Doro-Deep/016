@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}景点管理 - 旅游景点预约管理系统{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <div class="card-header">
+            <h2>景点管理</h2>
+            <a href="{% url 'admin_attraction_add' %}" class="btn btn-primary">添加景点</a>
+        </div>
+        
+        {% if attractions %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>景点名称</th>
+                        <th>门票价格</th>
+                        <th>开放时间</th>
+                        <th>状态</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for attraction in attractions %}
+                        <tr>
+                            <td>{{ attraction.name }}</td>
+                            <td>¥{{ attraction.price }}</td>
+                            <td>{{ attraction.open_time }}</td>
+                            <td>
+                                {% if attraction.is_active %}
+                                    <span style="color: #28a745;">正常开放</span>
+                                {% else %}
+                                    <span style="color: #dc3545;">暂时关闭</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ attraction.created_at|date:"Y-m-d H:i" }}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a href="{% url 'attraction_detail' attraction.pk %}" class="btn btn-secondary btn-sm" target="_blank">查看</a>
+                                    <a href="{% url 'admin_attraction_edit' attraction.pk %}" class="btn btn-primary btn-sm">编辑</a>
+                                    <a href="{% url 'admin_attraction_delete' attraction.pk %}" class="btn btn-danger btn-sm" onclick="return confirm('确定要删除这个景点吗？')">删除</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            {% if is_paginated %}
+                <div class="pagination">
+                    {% if page_obj.has_previous %}
+                        <a href="?page={{ page_obj.previous_page_number }}">上一页</a>
+                    {% else %}
+                        <span class="disabled">上一页</span>
+                    {% endif %}
+                    
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <span class="current">{{ num }}</span>
+                        {% else %}
+                            <a href="?page={{ num }}">{{ num }}</a>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}">下一页</a>
+                    {% else %}
+                        <span class="disabled">下一页</span>
+                    {% endif %}
+                </div>
+                <div class="pagination-info">
+                    第 {{ page_obj.number }} 页，共 {{ page_obj.paginator.num_pages }} 页，总计 {{ page_obj.paginator.count }} 个景点
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="empty-state">
+                <h3>暂无景点信息</h3>
+                <p>点击"添加景点"按钮创建第一个景点</p>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div class="admin-nav" style="margin-top: 20px;">
+        <ul>
+            <li><a href="{% url 'admin_dashboard' %}">仪表盘</a></li>
+            <li><a href="{% url 'admin_attractions' %}" class="active">景点管理</a></li>
+            <li><a href="{% url 'admin_reservations' %}">预约管理</a></li>
+        </ul>
+    </div>
+{% endblock %}

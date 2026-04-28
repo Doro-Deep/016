@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}注册 - 旅游景点预约管理系统{% endblock %}
+
+{% block content %}
+    <div class="auth-container">
+        <div class="card">
+            <h2>用户注册</h2>
+            
+            <form method="post">
+                {% csrf_token %}
+                
+                {% for field in form %}
+                    <div class="form-group">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {% if field.errors %}
+                            <small style="color: #dc3545;">{{ field.errors.0 }}</small>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                
+                <button type="submit" class="btn btn-primary btn-lg">注册</button>
+            </form>
+            
+            <div class="links">
+                <p>已有账号？<a href="{% url 'login' %}">立即登录</a></p>
+            </div>
+        </div>
+    </div>
+{% endblock %}

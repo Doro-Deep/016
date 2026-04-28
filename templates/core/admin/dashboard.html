@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}管理后台 - 旅游景点预约管理系统{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <div class="card-header">
+            <h2>管理后台</h2>
+        </div>
+    </div>
+    
+    <div class="admin-nav">
+        <ul>
+            <li><a href="{% url 'admin_dashboard' %}" class="active">仪表盘</a></li>
+            <li><a href="{% url 'admin_attractions' %}">景点管理</a></li>
+            <li><a href="{% url 'admin_reservations' %}">预约管理</a></li>
+        </ul>
+    </div>
+    
+    <div class="card">
+        <h3 style="margin-bottom: 20px;">数据统计</h3>
+        
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <div class="number">{{ attractions_count }}</div>
+                <div class="label">景点总数</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">{{ reservations_count }}</div>
+                <div class="label">预约总数</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">{{ pending_reservations }}</div>
+                <div class="label">待审核预约</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h3 style="margin-bottom: 20px;">快捷操作</h3>
+        
+        <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+            <a href="{% url 'admin_attraction_add' %}" class="btn btn-primary">添加新景点</a>
+            <a href="{% url 'admin_reservations' %}?status=pending" class="btn btn-success">审核待处理预约</a>
+            <a href="{% url 'home' %}" class="btn btn-secondary">返回首页</a>
+        </div>
+    </div>
+{% endblock %}

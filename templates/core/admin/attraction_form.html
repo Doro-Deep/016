@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - 旅游景点预约管理系统{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <div class="card-header">
+            <h2>{{ title }}</h2>
+        </div>
+        
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            {% for field in form %}
+                <div class="form-group">
+                    {% if field.name == 'is_active' %}
+                        <div class="form-check">
+                            {{ field }}
+                            <label class="form-check-label" for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                            </label>
+                        </div>
+                    {% else %}
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {% if field.errors %}
+                            <small style="color: #dc3545;">{{ field.errors.0 }}</small>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            {% endfor %}
+            
+            <div style="margin-top: 30px;">
+                <button type="submit" class="btn btn-primary btn-lg">保存</button>
+                <a href="{% url 'admin_attractions' %}" class="btn btn-secondary btn-lg" style="margin-left: 10px;">返回</a>
+            </div>
+        </form>
+    </div>
+    
+    <div class="admin-nav" style="margin-top: 20px;">
+        <ul>
+            <li><a href="{% url 'admin_dashboard' %}">仪表盘</a></li>
+            <li><a href="{% url 'admin_attractions' %}" class="active">景点管理</a></li>
+            <li><a href="{% url 'admin_reservations' %}">预约管理</a></li>
+        </ul>
+    </div>
+{% endblock %}

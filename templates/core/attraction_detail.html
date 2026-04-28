@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ attraction.name }} - 旅游景点预约管理系统{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <div class="detail-header">
+            {% if attraction.image %}
+                <div class="detail-image">
+                    <img src="{{ attraction.image.url }}" alt="{{ attraction.name }}">
+                </div>
+            {% else %}
+                <div class="detail-image">
+                    {{ attraction.name }}
+                </div>
+            {% endif %}
+            
+            <div class="detail-info">
+                <h1>{{ attraction.name }}</h1>
+                <p class="price">门票价格：¥{{ attraction.price }} / 人</p>
+                <p><strong>📍 地址：</strong>{{ attraction.address }}</p>
+                <p><strong>⏰ 开放时间：</strong>{{ attraction.open_time }}</p>
+                <p><strong>状态：</strong>
+                    {% if attraction.is_active %}
+                        <span style="color: #28a745;">正常开放</span>
+                    {% else %}
+                        <span style="color: #dc3545;">暂时关闭</span>
+                    {% endif %}
+                </p>
+                
+                {% if user.is_authenticated and attraction.is_active %}
+                    <div style="margin-top: 20px;">
+                        <a href="{% url 'make_reservation' attraction.pk %}" class="btn btn-primary btn-lg">立即预约</a>
+                    </div>
+                {% elif not user.is_authenticated %}
+                    <div style="margin-top: 20px;">
+                        <a href="{% url 'login' %}?next={% url 'make_reservation' attraction.pk %}" class="btn btn-primary btn-lg">登录后预约</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
+            <h3>景点介绍</h3>
+            <div class="description">
+                {{ attraction.description|linebreaks }}
+            </div>
+        </div>
+    </div>
+{% endblock %}
