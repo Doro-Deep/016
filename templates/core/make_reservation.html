@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}预约景点 - 旅游景点预约管理系统{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <div class="card-header">
+            <h2>预约景点：{{ attraction.name }}</h2>
+        </div>
+        
+        <div style="margin-bottom: 30px; padding: 20px; background-color: #f8f9fa; border-radius: 5px;">
+            <p><strong>景点名称：</strong>{{ attraction.name }}</p>
+            <p><strong>门票价格：</strong>¥{{ attraction.price }} / 人</p>
+            <p><strong>开放时间：</strong>{{ attraction.open_time }}</p>
+            <p><strong>地址：</strong>{{ attraction.address }}</p>
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            {% for field in form %}
+                <div class="form-group">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% if field.errors %}
+                        <small style="color: #dc3545;">{{ field.errors.0 }}</small>
+                    {% endif %}
+                    {% if field.help_text %}
+                        <small class="form-text text-muted">{{ field.help_text }}</small>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            
+            <div style="margin-top: 30px;">
+                <button type="submit" class="btn btn-primary btn-lg">确认预约</button>
+                <a href="{% url 'attraction_detail' attraction.pk %}" class="btn btn-secondary btn-lg" style="margin-left: 10px;">返回</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

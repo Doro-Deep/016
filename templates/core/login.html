@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}登录 - 旅游景点预约管理系统{% endblock %}
+
+{% block content %}
+    <div class="auth-container">
+        <div class="card">
+            <h2>用户登录</h2>
+            
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="username">用户名</label>
+                    <input type="text" id="username" name="username" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" name="password" class="form-control" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-lg">登录</button>
+            </form>
+            
+            <div class="links">
+                <p>还没有账号？<a href="{% url 'register' %}">立即注册</a></p>
+            </div>
+        </div>
+    </div>
+{% endblock %}
